@@ -19,8 +19,11 @@ An elderly-friendly, multilingual (**Hindi**, **Gujarati**, and **English**) pre
 ## 🩺 How to Use (Step-by-Step)
 
 ### For the Doctor
-1. Open the **Doctor QR Generator** (`index.html`).
-2. Select the **Default Language on Scan** (`हिंदी`, `ગુજરાતી`, or `English`).
+1. Open the **Doctor QR Generator** on your phone or computer: [https://radhivkansara1206-sys.github.io/med-docs/](https://radhivkansara1206-sys.github.io/med-docs/)
+2. **Save to Phone Home Screen (for instant anytime access):**
+   - **Android (Chrome):** Tap the `⋮` menu → **Add to Home screen** (or **Install app**).
+   - **iPhone (Safari):** Tap the **Share** icon → **Add to Home Screen**.
+3. Select the **Default Language on Scan** (`हिंदी`, `ગુજરાતી`, or `English`).
 3. Enter the medicine name, morning/evening capsule dosages, liquid instructions (non-diabetic vs. diabetic), and foods to avoid in **English**.
 4. Click **Translate & Generate QR** to automatically translate the prescription into all three languages and update the QR code.
 5. Click **Print QR Sticker** to print the QR code for the medicine bottle or prescription slip, or **Preview Patient Page** to test it.
