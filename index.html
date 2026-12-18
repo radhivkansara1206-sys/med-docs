@@ -144,25 +144,69 @@
       top: 24px;
     }
 
+    .medical-sticker {
+      --sticker-accent: #1b6b3a;
+      max-width: 300px;
+      margin: 0 auto 16px;
+      background: #ffffff;
+      border: 2px solid var(--sticker-accent);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .sticker-header {
+      background: var(--sticker-accent);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .sticker-rx {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .sticker-body {
+      padding: 14px 16px 12px;
+    }
+
     #qrcode {
       display: inline-flex;
-      padding: 16px;
+      padding: 8px;
       background: #fff;
-      border: 2px solid #e5e7eb;
-      border-radius: 14px;
-      margin: 16px 0;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      margin: 8px 0 10px;
     }
 
     .qr-caption {
-      font-weight: 700;
-      font-size: 1.1rem;
-      margin-bottom: 6px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #111827;
+      margin-bottom: 2px;
+    }
+
+    .sticker-footer {
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-top: 1px solid #e5e7eb;
     }
 
     .qr-hint {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     @media print {
@@ -178,7 +222,13 @@
       }
       .qr-panel {
         box-shadow: none;
-        border: 2px dashed #9ca3af;
+        padding: 0;
+      }
+      .qr-hint {
+        display: none !important;
+      }
+      .medical-sticker {
+        box-shadow: none;
       }
     }
   </style>
@@ -190,6 +240,32 @@
       <p class="subtitle">Enter details in English once — automatically translates to Hindi, Gujarati, and English.</p>
 
       <div class="form-grid">
+        <div class="row">
+          <div>
+            <label for="clinicName">Clinic / Doctor Name (Sticker Header)</label>
+            <input id="clinicName" value="Ayurvedic Clinic • Rx" />
+          </div>
+          <div class="row">
+            <div>
+              <label for="qrSize">QR Size</label>
+              <select id="qrSize">
+                <option value="120" selected>Small (120px)</option>
+                <option value="150">Medium (150px)</option>
+                <option value="180">Large (180px)</option>
+              </select>
+            </div>
+            <div>
+              <label for="accentColor">Sticker Theme</label>
+              <select id="accentColor">
+                <option value="#1b6b3a" selected>Ayurvedic Green</option>
+                <option value="#0f766e">Clinical Teal</option>
+                <option value="#1d4ed8">Medical Blue</option>
+                <option value="#b45309">Warm Amber</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div class="row">
           <div>
             <label for="lang">Default Language on Scan</label>
@@ -253,9 +329,20 @@
     </section>
 
     <section class="card qr-panel">
-      <div class="qr-caption" id="qr-caption">Kidney Stone Medicine</div>
-      <div id="qrcode"></div>
-      <p class="qr-hint">Scan with any phone camera to open the large-print Hindi, Gujarati &amp; English guide.</p>
+      <div class="medical-sticker" id="medical-sticker">
+        <div class="sticker-header">
+          <span id="sticker-clinic">Ayurvedic Clinic • Rx</span>
+          <span class="sticker-rx">🌿 Rx</span>
+        </div>
+        <div class="sticker-body">
+          <div class="qr-caption" id="qr-caption">Kidney Stone Medicine</div>
+          <div id="qrcode"></div>
+        </div>
+        <div class="sticker-footer">
+          Scan for हिंदी • ગુજરાતી • English
+        </div>
+      </div>
+      <p class="qr-hint">Compact medical sticker ready to print or share.</p>
       <div class="qr-actions">
         <a class="btn-link btn-whatsapp" id="whatsapp-share-btn" href="#" target="_blank" rel="noopener">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -341,6 +428,12 @@
       const base = new URL("patient.html", window.location.href).href;
       const url = `${base}?d=${encodeURIComponent(encoded)}`;
 
+      const size = parseInt(document.getElementById("qrSize").value, 10) || 120;
+      const accent = document.getElementById("accentColor").value || "#1b6b3a";
+      const clinic = document.getElementById("clinicName").value.trim() || "Ayurvedic Clinic • Rx";
+
+      document.getElementById("medical-sticker").style.setProperty("--sticker-accent", accent);
+      document.getElementById("sticker-clinic").textContent = clinic;
       document.getElementById("qr-caption").textContent = payload.translations.en.title;
       document.getElementById("preview-link").href = url;
 
@@ -352,22 +445,33 @@
       qrEl.innerHTML = "";
       new QRCode(qrEl, {
         text: url,
-        width: 220,
-        height: 220,
+        width: size,
+        height: size,
+        colorDark: "#111827",
+        colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.M
       });
     }
 
+    let lastPayload = null;
+
     async function generate() {
       const statusEl = document.getElementById("status-msg");
       statusEl.textContent = "Translating to Hindi & Gujarati...";
-      const payload = await buildTranslatedPayload();
-      renderQRFromPayload(payload);
+      lastPayload = await buildTranslatedPayload();
+      renderQRFromPayload(lastPayload);
       statusEl.textContent = "QR ready in Hindi, Gujarati & English.";
+    }
+
+    function refreshStickerStyle() {
+      if (lastPayload) renderQRFromPayload(lastPayload);
     }
 
     document.getElementById("generate-btn").addEventListener("click", generate);
     document.getElementById("lang").addEventListener("change", generate);
+    document.getElementById("qrSize").addEventListener("change", refreshStickerStyle);
+    document.getElementById("accentColor").addEventListener("change", refreshStickerStyle);
+    document.getElementById("clinicName").addEventListener("input", refreshStickerStyle);
     document.getElementById("copy-link-btn").addEventListener("click", async () => {
       const btn = document.getElementById("copy-link-btn");
       const url = btn.dataset.url || window.location.href;
@@ -385,28 +489,55 @@
       const canvas = qrContainer.querySelector("canvas");
       const img = qrContainer.querySelector("img");
       const title = document.getElementById("qr-caption").textContent || "Prescription QR";
+      const clinic = document.getElementById("sticker-clinic").textContent || "Ayurvedic Clinic • Rx";
+      const accent = document.getElementById("accentColor").value || "#1b6b3a";
+      const size = parseInt(document.getElementById("qrSize").value, 10) || 120;
+
+      const pad = 28;
+      const headerH = 40;
+      const footerH = 34;
+      const width = Math.max(260, size + pad * 2);
+      const height = headerH + 38 + size + 24 + footerH;
 
       const out = document.createElement("canvas");
-      out.width = 300;
-      out.height = 350;
+      out.width = width;
+      out.height = height;
       const ctx = out.getContext("2d");
+
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.fillRect(0, 0, width, height);
 
-      ctx.fillStyle = "#1b6b3a";
-      ctx.font = "bold 18px system-ui, sans-serif";
+      ctx.fillStyle = accent;
+      ctx.fillRect(0, 0, width, headerH);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 14px system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(clinic, 14, 25);
+      ctx.textAlign = "right";
+      ctx.fillText("🌿 Rx", width - 14, 25);
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 16px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(title, out.width / 2, 34);
+      ctx.fillText(title, width / 2, headerH + 26);
 
+      const qrX = (width - size) / 2;
+      const qrY = headerH + 38;
       if (canvas) {
-        ctx.drawImage(canvas, 40, 52, 220, 220);
+        ctx.drawImage(canvas, qrX, qrY, size, size);
       } else if (img) {
-        ctx.drawImage(img, 40, 52, 220, 220);
+        ctx.drawImage(img, qrX, qrY, size, size);
       }
 
-      ctx.fillStyle = "#4b5563";
-      ctx.font = "13px system-ui, sans-serif";
-      ctx.fillText("Scan for Hindi / ગુજરાતી / English", out.width / 2, 306);
+      ctx.fillStyle = "#f3f4f6";
+      ctx.fillRect(0, height - footerH, width, footerH);
+      ctx.fillStyle = "#374151";
+      ctx.font = "bold 12px system-ui, sans-serif";
+      ctx.fillText("Scan for हिंदी • ગુજરાતી • English", width / 2, height - 12);
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, width - 4, height - 4);
 
       return new Promise((resolve) => out.toBlob(resolve, "image/png"));
     }
