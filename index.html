@@ -247,7 +247,7 @@
         <div class="row">
           <div>
             <label for="clinicName">Clinic / Doctor Name (Sticker Header)</label>
-            <input id="clinicName" value="Ayurvedic Clinic • Rx" />
+            <input id="clinicName" value="Dr. Harsh Kansara" />
           </div>
           <div class="row">
             <div>
@@ -475,7 +475,7 @@
 
       const size = parseInt(document.getElementById("qrSize").value, 10) || 120;
       const accent = document.getElementById("accentColor").value || "#1b6b3a";
-      const clinic = document.getElementById("clinicName").value.trim() || "Ayurvedic Clinic • Rx";
+      const clinic = document.getElementById("clinicName").value.trim() || "Dr. Harsh Kansara";
 
       document.getElementById("medical-sticker").style.setProperty("--sticker-accent", accent);
       document.getElementById("sticker-clinic").textContent = clinic;
@@ -539,7 +539,7 @@
       const canvas = qrContainer.querySelector("canvas");
       const img = qrContainer.querySelector("img");
       const title = document.getElementById("qr-caption").textContent || "Prescription QR";
-      const clinic = document.getElementById("sticker-clinic").textContent || "Ayurvedic Clinic • Rx";
+      const clinic = document.getElementById("sticker-clinic").textContent || "Dr. Harsh Kansara";
       const accent = document.getElementById("accentColor").value || "#1b6b3a";
 
       const qrDrawSize = 280;
