@@ -91,11 +91,56 @@
       gap: 12px;
     }
 
+    @media (max-width: 540px) {
+      body {
+        padding: 12px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .actions {
       display: flex;
       gap: 10px;
       margin-top: 8px;
       flex-wrap: wrap;
+    }
+
+    .actions button,
+    .actions .btn-link,
+    .qr-actions button,
+    .qr-actions .btn-link {
+      flex: 1 1 140px;
+      text-align: center;
+      justify-content: center;
+    }
+
+    .install-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #e6f4ea;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .install-banner span {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #14532d;
+    }
+
+    .install-btn {
+      padding: 8px 14px;
+      font-size: 0.88rem;
     }
 
     button, .btn-link {
@@ -146,7 +191,8 @@
 
     .medical-sticker {
       --sticker-accent: #1b6b3a;
-      max-width: 300px;
+      width: 100%;
+      max-width: 320px;
       margin: 0 auto 16px;
       background: #ffffff;
       border: 2px solid var(--sticker-accent);
@@ -180,14 +226,19 @@
 
     #qrcode {
       display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      max-width: 100%;
       padding: 12px;
       background: #fff;
       border-radius: 10px;
       margin: 8px 0 10px;
     }
 
-    #qrcode img, #qrcode canvas {
-      display: block;
+    #qrcode img,
+    #qrcode canvas {
+      max-width: 100%;
+      height: auto;
       image-rendering: pixelated;
     }
 
@@ -242,6 +293,11 @@
     <section class="card editor-panel">
       <h1>🌿 Ayurvedic Prescription QR Generator</h1>
       <p class="subtitle">Enter details in English once — automatically translates to Hindi, Gujarati, and English.</p>
+
+      <div class="install-banner">
+        <span>📱 Save on Doctor's Phone for instant access</span>
+        <button type="button" class="install-btn" id="install-app-btn">Install App</button>
+      </div>
 
       <div class="form-grid">
         <div class="row">
@@ -496,11 +552,10 @@
         colorLight: "#ffffff",
         correctLevel: QRCode.CorrectLevel.L
       });
-      const rendered = qrEl.querySelector("canvas, img");
-      if (rendered) {
-        rendered.style.width = `${size}px`;
-        rendered.style.height = `${size}px`;
-      }
+      qrEl.querySelectorAll("canvas, img").forEach((el) => {
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+      });
     }
 
     let lastPayload = null;
@@ -622,6 +677,22 @@
     });
 
     generate();
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    document.getElementById("install-app-btn").addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        return;
+      }
+      alert("To install on your phone:\n• Android (Chrome): Tap ⋮ menu → Add to Home screen / Install app\n• iPhone (Safari): Tap Share → Add to Home Screen");
+    });
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
