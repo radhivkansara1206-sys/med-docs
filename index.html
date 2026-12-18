@@ -264,6 +264,7 @@
           Share on WhatsApp
         </a>
         <button type="button" class="btn-secondary" id="copy-link-btn">Copy Link</button>
+        <button type="button" id="share-qr-btn">Share / Download QR Image</button>
       </div>
     </section>
   </div>
@@ -377,6 +378,65 @@
       } catch {
         prompt("Copy this link:", url);
       }
+    });
+
+    async function getQrPngBlob() {
+      const qrContainer = document.getElementById("qrcode");
+      const canvas = qrContainer.querySelector("canvas");
+      const img = qrContainer.querySelector("img");
+      const title = document.getElementById("qr-caption").textContent || "Prescription QR";
+
+      const out = document.createElement("canvas");
+      out.width = 300;
+      out.height = 350;
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, out.width, out.height);
+
+      ctx.fillStyle = "#1b6b3a";
+      ctx.font = "bold 18px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(title, out.width / 2, 34);
+
+      if (canvas) {
+        ctx.drawImage(canvas, 40, 52, 220, 220);
+      } else if (img) {
+        ctx.drawImage(img, 40, 52, 220, 220);
+      }
+
+      ctx.fillStyle = "#4b5563";
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.fillText("Scan for Hindi / ગુજરાતી / English", out.width / 2, 306);
+
+      return new Promise((resolve) => out.toBlob(resolve, "image/png"));
+    }
+
+    document.getElementById("share-qr-btn").addEventListener("click", async () => {
+      const blob = await getQrPngBlob();
+      if (!blob) return;
+
+      const file = new File([blob], "prescription-qr.png", { type: "image/png" });
+      const title = document.getElementById("qr-caption").textContent || "Prescription QR";
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title,
+            text: `🌿 ${title} — Scan QR for medicine & diet guide`
+          });
+          return;
+        } catch {
+          // Fall back to download if share sheet is dismissed or unsupported
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "prescription-qr.png";
+      a.click();
+      URL.revokeObjectURL(url);
     });
 
     generate();
