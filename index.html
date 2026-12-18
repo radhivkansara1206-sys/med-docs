@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ayurvedic Prescription QR Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f4;
+      --card: #ffffff;
+      --primary: #1b6b3a;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #4b5563;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .layout {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, .btn-link {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-secondary {
+      background: #374151;
+    }
+
+    .status {
+      font-size: 0.88rem;
+      color: var(--primary);
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+
+    .qr-panel {
+      text-align: center;
+      position: sticky;
+      top: 24px;
+    }
+
+    #qrcode {
+      display: inline-flex;
+      padding: 16px;
+      background: #fff;
+      border: 2px solid #e5e7eb;
+      border-radius: 14px;
+      margin: 16px 0;
+    }
+
+    .qr-caption {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .qr-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .editor-panel, .actions {
+        display: none !important;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .qr-panel {
+        box-shadow: none;
+        border: 2px dashed #9ca3af;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <section class="card editor-panel">
+      <h1>🌿 Ayurvedic Prescription QR Generator</h1>
+      <p class="subtitle">Enter details in English once — automatically translates to Hindi, Gujarati, and English.</p>
+
+      <div class="form-grid">
+        <div class="row">
+          <div>
+            <label for="lang">Default Language on Scan</label>
+            <select id="lang">
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="gu">ગુજરાતી (Gujarati)</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div>
+            <label for="title">Medicine / Condition (English)</label>
+            <input id="title" value="Kidney Stone Medicine" />
+          </div>
+        </div>
+
+        <div>
+          <label for="morningDose">Morning Dosage (English)</label>
+          <input id="morningDose" value="2 to 3 Capsules" />
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="morningNoSugar">Morning (If No Diabetes)</label>
+            <input id="morningNoSugar" value="Take with Fanta" />
+          </div>
+          <div>
+            <label for="morningSugar">Morning (If Diabetes)</label>
+            <input id="morningSugar" value="Take with plain water" />
+          </div>
+        </div>
+
+        <div>
+          <label for="eveningDose">Evening Dosage (English)</label>
+          <input id="eveningDose" value="2 to 3 Capsules" />
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="eveningNoSugar">Evening (If No Diabetes)</label>
+            <input id="eveningNoSugar" value="Take with Fanta" />
+          </div>
+          <div>
+            <label for="eveningSugar">Evening (If Diabetes)</label>
+            <input id="eveningSugar" value="Take with plain water" />
+          </div>
+        </div>
+
+        <div>
+          <label for="avoid">What Not to Eat (comma-separated, English)</label>
+          <textarea id="avoid" rows="2">Brinjal, Tomato, Onion, Papad</textarea>
+        </div>
+
+        <div class="status" id="status-msg"></div>
+
+        <div class="actions">
+          <button type="button" id="generate-btn">Translate &amp; Generate QR</button>
+          <a class="btn-link btn-secondary" id="preview-link" href="patient.html" target="_blank">Preview Patient Page</a>
+          <button type="button" class="btn-secondary" onclick="window.print()">Print QR Sticker</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card qr-panel">
+      <div class="qr-caption" id="qr-caption">Kidney Stone Medicine</div>
+      <div id="qrcode"></div>
+      <p class="qr-hint">Scan with any phone camera to open the large-print Hindi, Gujarati &amp; English guide.</p>
+    </section>
+  </div>
+
+  <script>
+    const KNOWN_TRANSLATIONS = {
+      "kidney stone medicine": { hi: "पथरी की दवा", gu: "પથરીની દવા" },
+      "2 to 3 capsules": { hi: "2 से 3 कैप्सूल", gu: "2 થી 3 કેપ્સ્યુલ" },
+      "take with fanta": { hi: "फैंटा (Fanta) के साथ लें", gu: "ફેન્ટા (Fanta) સાથે લો" },
+      "take with plain water": { hi: "सादे पानी के साथ लें", gu: "સાદા પાણી સાથે લો" },
+      "brinjal": { hi: "बैंगन", gu: "રીંગણ" },
+      "tomato": { hi: "टमाटर", gu: "ટામેટાં" },
+      "onion": { hi: "कांदा / प्याज़", gu: "ડુંગળી / કાંદા" },
+      "papad": { hi: "पापड़", gu: "પાપડ" }
+    };
+
+    async function translateText(text, targetLang) {
+      const clean = text.trim();
+      if (!clean) return "";
+      const key = clean.toLowerCase();
+      if (KNOWN_TRANSLATIONS[key]?.[targetLang]) {
+        return KNOWN_TRANSLATIONS[key][targetLang];
+      }
+      try {
+        const res = await fetch(
+          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|${targetLang}`
+        );
+        const data = await res.json();
+        return data?.responseData?.translatedText || clean;
+      } catch {
+        return clean;
+      }
+    }
+
+    async function buildTranslatedPayload() {
+      const en = {
+        title: document.getElementById("title").value.trim(),
+        subtitle: "Kidney Stone Medicine Guide",
+        morningDose: document.getElementById("morningDose").value.trim(),
+        morningNoSugar: document.getElementById("morningNoSugar").value.trim(),
+        morningSugar: document.getElementById("morningSugar").value.trim(),
+        eveningDose: document.getElementById("eveningDose").value.trim(),
+        eveningNoSugar: document.getElementById("eveningNoSugar").value.trim(),
+        eveningSugar: document.getElementById("eveningSugar").value.trim(),
+        avoid: document.getElementById("avoid").value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+      };
+      en.subtitle = en.title;
+
+      const translateGroup = async (lang) => ({
+        title: await translateText(en.title, lang),
+        subtitle: en.title,
+        morningDose: await translateText(en.morningDose, lang),
+        morningNoSugar: await translateText(en.morningNoSugar, lang),
+        morningSugar: await translateText(en.morningSugar, lang),
+        eveningDose: await translateText(en.eveningDose, lang),
+        eveningNoSugar: await translateText(en.eveningNoSugar, lang),
+        eveningSugar: await translateText(en.eveningSugar, lang),
+        avoid: await Promise.all(en.avoid.map((item) => translateText(item, lang)))
+      });
+
+      const [hi, gu] = await Promise.all([translateGroup("hi"), translateGroup("gu")]);
+
+      return {
+        lang: document.getElementById("lang").value,
+        translations: { hi, gu, en }
+      };
+    }
+
+    function renderQRFromPayload(payload) {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const base = new URL("patient.html", window.location.href).href;
+      const url = `${base}?d=${encodeURIComponent(encoded)}`;
+
+      document.getElementById("qr-caption").textContent = payload.translations.en.title;
+      document.getElementById("preview-link").href = url;
+
+      const qrEl = document.getElementById("qrcode");
+      qrEl.innerHTML = "";
+      new QRCode(qrEl, {
+        text: url,
+        width: 220,
+        height: 220,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    async function generate() {
+      const statusEl = document.getElementById("status-msg");
+      statusEl.textContent = "Translating to Hindi & Gujarati...";
+      const payload = await buildTranslatedPayload();
+      renderQRFromPayload(payload);
+      statusEl.textContent = "QR ready in Hindi, Gujarati & English.";
+    }
+
+    document.getElementById("generate-btn").addEventListener("click", generate);
+    document.getElementById("lang").addEventListener("change", generate);
+
+    generate();
+  </script>
+</body>
+</html>

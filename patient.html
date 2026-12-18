@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>दवा की जानकारी | દવાની માહિતી | Medicine Guide</title>
+  <style>
+    :root {
+      --bg: #f6f8f5;
+      --card: #ffffff;
+      --text: #141a15;
+      --muted: #4a554c;
+      --primary: #1b6b3a;
+      --morning-bg: #fff8e1;
+      --morning-border: #f59e0b;
+      --evening-bg: #eef2ff;
+      --evening-border: #4f46e5;
+      --avoid-bg: #fef2f2;
+      --avoid-border: #dc2626;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", "Noto Sans Gujarati", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .lang-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #e5e7eb;
+      padding: 6px;
+      border-radius: 16px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 12px 8px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(27, 107, 58, 0.25);
+    }
+
+    .header {
+      background: var(--primary);
+      color: #fff;
+      padding: 22px 20px;
+      border-radius: var(--radius);
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(27, 107, 58, 0.2);
+    }
+
+    .header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 1.05rem;
+      opacity: 0.92;
+    }
+
+    .listen-btn {
+      width: 100%;
+      background: #0f5132;
+      color: #fff;
+      border: 3px solid #a7f3d0;
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .listen-btn:active {
+      transform: scale(0.98);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+      border: 2px solid #e5e7eb;
+    }
+
+    .dose-card.morning {
+      background: var(--morning-bg);
+      border-color: var(--morning-border);
+    }
+
+    .dose-card.evening {
+      background: var(--evening-bg);
+      border-color: var(--evening-border);
+    }
+
+    .dose-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .dose-icon {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .dose-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+    }
+
+    .dose-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .dose-amount {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 14px;
+      border: 2px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .sugar-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .sugar-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 6px solid #16a34a;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .sugar-box.diabetic {
+      border-left-color: #0284c7;
+    }
+
+    .sugar-box .emoji {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .avoid-card {
+      background: var(--avoid-bg);
+      border: 3px solid var(--avoid-border);
+    }
+
+    .avoid-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b91c1c;
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .avoid-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .avoid-item {
+      background: #fff;
+      border: 2px solid #fecaca;
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #991b1b;
+    }
+
+    .avoid-item .item-icon {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: 4px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--muted);
+      padding: 6px 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav class="lang-bar" aria-label="Language selector">
+      <button class="lang-btn active" data-lang="hi" type="button">हिंदी</button>
+      <button class="lang-btn" data-lang="gu" type="button">ગુજરાતી</button>
+      <button class="lang-btn" data-lang="en" type="button">English</button>
+    </nav>
+
+    <header class="header">
+      <div class="badge" id="ui-badge">🌿 आयुर्वेदिक प्रिस्क्रिप्शन</div>
+      <h1 id="rx-title">पथरी की दवा</h1>
+      <p id="rx-subtitle">Kidney Stone Medicine Guide</p>
+    </header>
+
+    <button class="listen-btn" id="listen-btn" type="button">
+      <span>🔊</span>
+      <span id="listen-label">हिंदी में सुनें</span>
+    </button>
+
+    <section class="card dose-card morning">
+      <div class="dose-header">
+        <div class="dose-icon">☀️</div>
+        <div>
+          <div class="dose-title" id="ui-morning-title">सुबह (Morning)</div>
+          <div class="dose-sub" id="ui-morning-sub">डॉक्टर की सलाह अनुसार</div>
+        </div>
+      </div>
+      <div class="dose-amount" id="morning-dose">2 से 3 कैप्सूल</div>
+      <div class="sugar-grid">
+        <div class="sugar-box">
+          <span class="emoji">🥤</span>
+          <div>
+            <div id="ui-no-sugar-label-1">शुगर नहीं है तो:</div>
+            <div id="morning-no-sugar">फैंटा (Fanta) के साथ लें</div>
+          </div>
+        </div>
+        <div class="sugar-box diabetic">
+          <span class="emoji">💧</span>
+          <div>
+            <div id="ui-sugar-label-1">अगर शुगर (Diabetes) है तो:</div>
+            <div id="morning-sugar">सादे पानी के साथ लें</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card dose-card evening">
+      <div class="dose-header">
+        <div class="dose-icon">🌙</div>
+        <div>
+          <div class="dose-title" id="ui-evening-title">शाम (Evening)</div>
+          <div class="dose-sub" id="ui-evening-sub">शाम के समय</div>
+        </div>
+      </div>
+      <div class="dose-amount" id="evening-dose">2 से 3 कैप्सूल</div>
+      <div class="sugar-grid">
+        <div class="sugar-box">
+          <span class="emoji">🥤</span>
+          <div>
+            <div id="ui-no-sugar-label-2">शुगर नहीं है तो:</div>
+            <div id="evening-no-sugar">फैंटा (Fanta) के साथ लें</div>
+          </div>
+        </div>
+        <div class="sugar-box diabetic">
+          <span class="emoji">💧</span>
+          <div>
+            <div id="ui-sugar-label-2">अगर शुगर (Diabetes) है तो:</div>
+            <div id="evening-sugar">सादे पानी के साथ लें</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card avoid-card">
+      <div class="avoid-header">
+        <span>🚫</span>
+        <span id="ui-avoid-title">क्या नहीं खाना है (परहेज़)</span>
+      </div>
+      <div class="avoid-list" id="avoid-list"></div>
+    </section>
+
+    <p class="footer-note" id="ui-footer">
+      कोई भी समस्या होने पर अपने आयुर्वेदिक डॉक्टर से संपर्क करें।
+    </p>
+  </main>
+
+  <script>
+    const TRANSLATIONS = {
+      hi: {
+        speechLang: "hi-IN",
+        badge: "🌿 आयुर्वेदिक प्रिस्क्रिप्शन",
+        listen: "हिंदी में सुनें",
+        stop: "रोकें",
+        morningTitle: "सुबह (Morning)",
+        morningSub: "डॉक्टर की सलाह अनुसार",
+        eveningTitle: "शाम (Evening)",
+        eveningSub: "शाम के समय",
+        noSugarLabel: "शुगर नहीं है तो:",
+        sugarLabel: "अगर शुगर (Diabetes) है तो:",
+        avoidTitle: "क्या नहीं खाना है (परहेज़)",
+        footer: "कोई भी समस्या होने पर अपने आयुर्वेदिक डॉक्टर से संपर्क करें।",
+        defaults: {
+          title: "पथरी की दवा",
+          subtitle: "Kidney Stone Medicine Guide",
+          morningDose: "2 से 3 कैप्सूल",
+          morningNoSugar: "फैंटा (Fanta) के साथ लें",
+          morningSugar: "सादे पानी के साथ लें",
+          eveningDose: "2 से 3 कैप्सूल",
+          eveningNoSugar: "फैंटा (Fanta) के साथ लें",
+          eveningSugar: "सादे पानी के साथ लें",
+          avoid: ["बैंगन", "टमाटर", "कांदा / प्याज़", "पापड़"]
+        }
+      },
+      gu: {
+        speechLang: "gu-IN",
+        badge: "🌿 આયુર્વેદિક પ્રિસ્ક્રિપ્શન",
+        listen: "ગુજરાતીમાં સાંભળો",
+        stop: "રોકો",
+        morningTitle: "સવાર (Morning)",
+        morningSub: "ડૉક્ટરની સલાહ મુજબ",
+        eveningTitle: "સાંજ (Evening)",
+        eveningSub: "સાંજના સમયે",
+        noSugarLabel: "જો શુગર (ડાયાબિટીસ) ન હોય તો:",
+        sugarLabel: "જો શુગર (ડાયાબિટીસ) હોય તો:",
+        avoidTitle: "શું ન ખાવું (પરહેજ)",
+        footer: "કોઈ પણ તકલીફ હોય તો તમારા આયુર્વેદિક ડૉક્ટરનો સંપર્ક કરો.",
+        defaults: {
+          title: "પથરીની દવા",
+          subtitle: "Kidney Stone Medicine Guide",
+          morningDose: "2 થી 3 કેપ્સ્યુલ",
+          morningNoSugar: "ફેન્ટા (Fanta) સાથે લો",
+          morningSugar: "સાદા પાણી સાથે લો",
+          eveningDose: "2 થી 3 કેપ્સ્યુલ",
+          eveningNoSugar: "ફેન્ટા (Fanta) સાથે લો",
+          eveningSugar: "સાદા પાણી સાથે લો",
+          avoid: ["રીંગણ", "ટામેટાં", "ડુંગળી / કાંદા", "પાપડ"]
+        }
+      },
+      en: {
+        speechLang: "en-IN",
+        badge: "🌿 Ayurvedic Prescription",
+        listen: "Listen in English",
+        stop: "Stop",
+        morningTitle: "Morning",
+        morningSub: "As advised by your doctor",
+        eveningTitle: "Evening",
+        eveningSub: "In the evening",
+        noSugarLabel: "If NO Diabetes (Sugar):",
+        sugarLabel: "If Diabetes (Sugar) is present:",
+        avoidTitle: "What Not to Eat (Avoid)",
+        footer: "Contact your Ayurvedic doctor if you feel any discomfort.",
+        defaults: {
+          title: "Kidney Stone Medicine",
+          subtitle: "पथरी की दवा • પથરીની દવા",
+          morningDose: "2 to 3 Capsules",
+          morningNoSugar: "Take with Fanta",
+          morningSugar: "Take with plain water",
+          eveningDose: "2 to 3 Capsules",
+          eveningNoSugar: "Take with Fanta",
+          eveningSugar: "Take with plain water",
+          avoid: ["Brinjal (Eggplant)", "Tomato", "Onion", "Papad"]
+        }
+      }
+    };
+
+    const AVOID_ICONS = [
+      { match: ["बैंगन", "રીંગણ", "brinjal", "eggplant"], icon: "🍆" },
+      { match: ["टमाटर", "ટામેટાં", "tomato"], icon: "🍅" },
+      { match: ["कांदा", "प्याज़", "ડુંગળી", "કાંદા", "onion"], icon: "🧅" },
+      { match: ["पापड़", "પાપડ", "papad"], icon: "🫓" }
+    ];
+
+    function getIcon(label) {
+      const lower = label.toLowerCase();
+      for (const entry of AVOID_ICONS) {
+        if (entry.match.some((k) => lower.includes(k))) return entry.icon;
+      }
+      return "❌";
+    }
+
+    function loadCustomData() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const encoded = params.get("d");
+        const lang = params.get("lang");
+        const custom = encoded ? JSON.parse(decodeURIComponent(escape(atob(encoded)))) : null;
+        return { custom, lang: custom?.lang || lang || "hi" };
+      } catch {
+        return { custom: null, lang: "hi" };
+      }
+    }
+
+    const { custom, lang: initialLang } = loadCustomData();
+    let currentLang = TRANSLATIONS[initialLang] ? initialLang : "hi";
+
+    function getPrescriptionForLang(lang) {
+      const t = TRANSLATIONS[lang];
+      if (custom?.translations?.[lang]) {
+        return { ...t.defaults, ...custom.translations[lang] };
+      }
+      if (custom && !custom.translations && lang === "hi") {
+        return { ...t.defaults, ...custom };
+      }
+      return t.defaults;
+    }
+
+    function render() {
+      const t = TRANSLATIONS[currentLang];
+      const rx = getPrescriptionForLang(currentLang);
+
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+      });
+
+      document.getElementById("ui-badge").textContent = t.badge;
+      document.getElementById("listen-label").textContent = t.listen;
+      document.getElementById("ui-morning-title").textContent = t.morningTitle;
+      document.getElementById("ui-morning-sub").textContent = t.morningSub;
+      document.getElementById("ui-evening-title").textContent = t.eveningTitle;
+      document.getElementById("ui-evening-sub").textContent = t.eveningSub;
+      document.getElementById("ui-no-sugar-label-1").textContent = t.noSugarLabel;
+      document.getElementById("ui-no-sugar-label-2").textContent = t.noSugarLabel;
+      document.getElementById("ui-sugar-label-1").textContent = t.sugarLabel;
+      document.getElementById("ui-sugar-label-2").textContent = t.sugarLabel;
+      document.getElementById("ui-avoid-title").textContent = t.avoidTitle;
+      document.getElementById("ui-footer").textContent = t.footer;
+
+      document.getElementById("rx-title").textContent = rx.title;
+      document.getElementById("rx-subtitle").textContent = rx.subtitle;
+      document.getElementById("morning-dose").textContent = rx.morningDose;
+      document.getElementById("morning-no-sugar").textContent = rx.morningNoSugar;
+      document.getElementById("morning-sugar").textContent = rx.morningSugar;
+      document.getElementById("evening-dose").textContent = rx.eveningDose;
+      document.getElementById("evening-no-sugar").textContent = rx.eveningNoSugar;
+      document.getElementById("evening-sugar").textContent = rx.eveningSugar;
+
+      const avoidContainer = document.getElementById("avoid-list");
+      avoidContainer.innerHTML = "";
+      (rx.avoid || []).forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "avoid-item";
+        const icon = document.createElement("span");
+        icon.className = "item-icon";
+        icon.textContent = getIcon(item);
+        const text = document.createElement("span");
+        text.textContent = item;
+        div.appendChild(icon);
+        div.appendChild(text);
+        avoidContainer.appendChild(div);
+      });
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        currentLang = btn.dataset.lang;
+        render();
+      });
+    });
+
+    const listenBtn = document.getElementById("listen-btn");
+    const listenLabel = document.getElementById("listen-label");
+
+    listenBtn.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) {
+        alert("Speech playback is not supported in this browser.");
+        return;
+      }
+
+      const t = TRANSLATIONS[currentLang];
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        listenLabel.textContent = t.listen;
+        return;
+      }
+
+      const rx = getPrescriptionForLang(currentLang);
+      const avoidText = (rx.avoid || []).join(", ");
+
+      let script = "";
+      if (currentLang === "hi") {
+        script = `${rx.title}। सुबह: ${rx.morningDose}। ${t.noSugarLabel} ${rx.morningNoSugar}। ${t.sugarLabel} ${rx.morningSugar}। शाम: ${rx.eveningDose}। ${t.noSugarLabel} ${rx.eveningNoSugar}। ${t.sugarLabel} ${rx.eveningSugar}। परहेज़: ${avoidText} नहीं खाना है।`;
+      } else if (currentLang === "gu") {
+        script = `${rx.title}. સવાર: ${rx.morningDose}. ${t.noSugarLabel} ${rx.morningNoSugar}. ${t.sugarLabel} ${rx.morningSugar}. સાંજ: ${rx.eveningDose}. ${t.noSugarLabel} ${rx.eveningNoSugar}. ${t.sugarLabel} ${rx.eveningSugar}. પરહેજ: ${avoidText} ન ખાવું.`;
+      } else {
+        script = `${rx.title}. Morning: ${rx.morningDose}. ${t.noSugarLabel} ${rx.morningNoSugar}. ${t.sugarLabel} ${rx.morningSugar}. Evening: ${rx.eveningDose}. ${t.noSugarLabel} ${rx.eveningNoSugar}. ${t.sugarLabel} ${rx.eveningSugar}. Avoid eating: ${avoidText}.`;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(script);
+      utterance.lang = t.speechLang;
+      utterance.rate = 0.9;
+      utterance.onend = () => {
+        listenLabel.textContent = t.listen;
+      };
+      listenLabel.textContent = t.stop;
+      window.speechSynthesis.speak(utterance);
+    });
+
+    render();
+  </script>
+</body>
+</html>
