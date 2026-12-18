@@ -180,11 +180,15 @@
 
     #qrcode {
       display: inline-flex;
-      padding: 8px;
+      padding: 12px;
       background: #fff;
-      border: 1px solid #e5e7eb;
       border-radius: 10px;
       margin: 8px 0 10px;
+    }
+
+    #qrcode img, #qrcode canvas {
+      display: block;
+      image-rendering: pixelated;
     }
 
     .qr-caption {
@@ -423,10 +427,51 @@
       };
     }
 
+    function isDefaultStoneRx(en) {
+      return (
+        en.title.toLowerCase() === "kidney stone medicine" &&
+        en.morningDose.toLowerCase() === "2 to 3 capsules" &&
+        en.morningNoSugar.toLowerCase() === "take with fanta" &&
+        en.morningSugar.toLowerCase() === "take with plain water" &&
+        en.eveningDose.toLowerCase() === "2 to 3 capsules" &&
+        en.eveningNoSugar.toLowerCase() === "take with fanta" &&
+        en.eveningSugar.toLowerCase() === "take with plain water" &&
+        en.avoid.map((s) => s.toLowerCase()).join(",") === "brinjal,tomato,onion,papad"
+      );
+    }
+
+    function compactPayload(payload) {
+      const pack = (x) => [
+        x.title,
+        x.morningDose,
+        x.morningNoSugar,
+        x.morningSugar,
+        x.eveningDose,
+        x.eveningNoSugar,
+        x.eveningSugar,
+        x.avoid
+      ];
+      return {
+        l: payload.lang,
+        s: payload.translations.en.title,
+        t: {
+          hi: pack(payload.translations.hi),
+          gu: pack(payload.translations.gu),
+          en: pack(payload.translations.en)
+        }
+      };
+    }
+
     function renderQRFromPayload(payload) {
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
       const base = new URL("patient.html", window.location.href).href;
-      const url = `${base}?d=${encodeURIComponent(encoded)}`;
+      let url = "";
+      if (isDefaultStoneRx(payload.translations.en)) {
+        url = `${base}?p=stone&lang=${encodeURIComponent(payload.lang)}`;
+      } else {
+        const compact = compactPayload(payload);
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(compact))));
+        url = `${base}?d=${encodeURIComponent(encoded)}`;
+      }
 
       const size = parseInt(document.getElementById("qrSize").value, 10) || 120;
       const accent = document.getElementById("accentColor").value || "#1b6b3a";
@@ -445,12 +490,17 @@
       qrEl.innerHTML = "";
       new QRCode(qrEl, {
         text: url,
-        width: size,
-        height: size,
-        colorDark: "#111827",
+        width: 320,
+        height: 320,
+        colorDark: "#000000",
         colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
+        correctLevel: QRCode.CorrectLevel.L
       });
+      const rendered = qrEl.querySelector("canvas, img");
+      if (rendered) {
+        rendered.style.width = `${size}px`;
+        rendered.style.height = `${size}px`;
+      }
     }
 
     let lastPayload = null;
@@ -491,13 +541,13 @@
       const title = document.getElementById("qr-caption").textContent || "Prescription QR";
       const clinic = document.getElementById("sticker-clinic").textContent || "Ayurvedic Clinic • Rx";
       const accent = document.getElementById("accentColor").value || "#1b6b3a";
-      const size = parseInt(document.getElementById("qrSize").value, 10) || 120;
 
-      const pad = 28;
-      const headerH = 40;
-      const footerH = 34;
-      const width = Math.max(260, size + pad * 2);
-      const height = headerH + 38 + size + 24 + footerH;
+      const qrDrawSize = 280;
+      const pad = 40;
+      const headerH = 48;
+      const footerH = 40;
+      const width = qrDrawSize + pad * 2;
+      const height = headerH + 46 + qrDrawSize + 28 + footerH;
 
       const out = document.createElement("canvas");
       out.width = width;
@@ -510,30 +560,31 @@
       ctx.fillStyle = accent;
       ctx.fillRect(0, 0, width, headerH);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 14px system-ui, sans-serif";
+      ctx.font = "bold 16px system-ui, sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(clinic, 14, 25);
+      ctx.fillText(clinic, 16, 30);
       ctx.textAlign = "right";
-      ctx.fillText("🌿 Rx", width - 14, 25);
+      ctx.fillText("🌿 Rx", width - 16, 30);
 
       ctx.fillStyle = "#111827";
-      ctx.font = "bold 16px system-ui, sans-serif";
+      ctx.font = "bold 18px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(title, width / 2, headerH + 26);
+      ctx.fillText(title, width / 2, headerH + 32);
 
-      const qrX = (width - size) / 2;
-      const qrY = headerH + 38;
+      const qrX = (width - qrDrawSize) / 2;
+      const qrY = headerH + 46;
+      ctx.imageSmoothingEnabled = false;
       if (canvas) {
-        ctx.drawImage(canvas, qrX, qrY, size, size);
+        ctx.drawImage(canvas, qrX, qrY, qrDrawSize, qrDrawSize);
       } else if (img) {
-        ctx.drawImage(img, qrX, qrY, size, size);
+        ctx.drawImage(img, qrX, qrY, qrDrawSize, qrDrawSize);
       }
 
       ctx.fillStyle = "#f3f4f6";
       ctx.fillRect(0, height - footerH, width, footerH);
       ctx.fillStyle = "#374151";
-      ctx.font = "bold 12px system-ui, sans-serif";
-      ctx.fillText("Scan for हिंदी • ગુજરાતી • English", width / 2, height - 12);
+      ctx.font = "bold 13px system-ui, sans-serif";
+      ctx.fillText("Scan for हिंदी • ગુજરાતી • English", width / 2, height - 15);
 
       ctx.strokeStyle = accent;
       ctx.lineWidth = 4;

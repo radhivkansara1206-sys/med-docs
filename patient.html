@@ -425,12 +425,36 @@
       return "❌";
     }
 
+    function expandCompact(obj) {
+      if (!obj || !obj.t) return obj;
+      const expandLang = (x) => x ? ({
+        title: x[0],
+        subtitle: obj.s || x[0],
+        morningDose: x[1],
+        morningNoSugar: x[2],
+        morningSugar: x[3],
+        eveningDose: x[4],
+        eveningNoSugar: x[5],
+        eveningSugar: x[6],
+        avoid: x[7] || []
+      }) : null;
+      return {
+        lang: obj.l || "hi",
+        translations: {
+          hi: expandLang(obj.t.hi),
+          gu: expandLang(obj.t.gu),
+          en: expandLang(obj.t.en)
+        }
+      };
+    }
+
     function loadCustomData() {
       try {
         const params = new URLSearchParams(window.location.search);
         const encoded = params.get("d");
         const lang = params.get("lang");
-        const custom = encoded ? JSON.parse(decodeURIComponent(escape(atob(encoded)))) : null;
+        const raw = encoded ? JSON.parse(decodeURIComponent(escape(atob(encoded)))) : null;
+        const custom = expandCompact(raw);
         return { custom, lang: custom?.lang || lang || "hi" };
       } catch {
         return { custom: null, lang: "hi" };
